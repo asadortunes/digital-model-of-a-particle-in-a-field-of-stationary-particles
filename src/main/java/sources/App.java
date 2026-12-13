@@ -4,21 +4,34 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-import sources.GUI.View.ControllerView;
+import sources.GUI.Controller.Controller;
+import sources.GUI.View.View;
 import sources.GUI.View.Model;
 
 public class App extends Application {
+
     @Override
     public void start(Stage primaryStage) {
-        Model model = new Model();
-        ControllerView view = new ControllerView();
+        View controllerView = new View();
 
-        StackPane root = new StackPane(view.getMainPane());
-        Scene scene = new Scene(root, 800, 600);
+        Scene controlScene = new Scene(controllerView.getMainPane(), 400, 700);
 
-        primaryStage.setTitle("Цифровая модель частицы в поле стационарных частиц");
-        primaryStage.setScene(scene);
+        primaryStage.setTitle("Панель управления");
+        primaryStage.setScene(controlScene);
         primaryStage.show();
+
+
+        Model modelView = new Model();
+
+        StackPane modelRoot = new StackPane(modelView);
+        Scene modelScene = new Scene(modelRoot, 800, 600);
+
+        Stage modelStage = new Stage();
+        modelStage.setTitle("Физическая модель");
+        modelStage.setScene(modelScene);
+        modelStage.show();
+
+        Controller controller = new Controller(modelView, controllerView);
     }
 
     public static void main(String[] args) {
