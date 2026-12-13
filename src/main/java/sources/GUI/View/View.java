@@ -8,49 +8,49 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
-public class ControllerView {
-    private final Label variables = new Label("Переменные");
-    private final Label L_r0 = new Label("R0");
-    private final Label L_k = new Label("k");
-    private final Label L_alpha = new Label("α");
-    private final Label L_m = new Label("m");
-    private final Label L_dt = new Label("dt");
-    private final Label laws = new Label("Законы");
-    private final Label particleControll = new Label("Управление частицами");
-    private final Label visual = new Label("Визуал");
-    private final Label trends = new Label("Тренды");
+public class View {
+    public final Label variables = new Label("Переменные");
+    public final Label L_r0 = new Label("R0");
+    public final Label L_k = new Label("k");
+    public final Label L_alpha = new Label("α");
+    public final Label L_m = new Label("m");
+    public final Label L_dt = new Label("dt");
+    public final Label laws = new Label("Законы");
+    public final Label particleControll = new Label("Управление частицами");
+    public final Label visual = new Label("Визуал");
+    public final Label trends = new Label("Тренды");
 
-    private final Slider r0 = new Slider(0, 100, 50);
-    private final Slider k = new Slider(0, 100, 50);
-    private final Slider alpha = new Slider(0, 100, 50);
-    private final Slider m = new Slider(0, 100, 50);
-    private final Slider dt = new Slider(0, 100, 50);
+    public final Slider r0 = new Slider(0, 100, 50);
+    public final Slider k = new Slider(0, 100, 50);
+    public final Slider alpha = new Slider(0, 100, 50);
+    public final Slider m = new Slider(0, 100, 50);
+    public final Slider dt = new Slider(0, 100, 50);
 
-    private final RadioButton linearLaw = new RadioButton("Линейный закон");
-    private final RadioButton sqrLaw = new RadioButton("Квадратичный закон");
-    private final RadioButton exponentialLaw = new RadioButton("Экспоненциальный закон");
+    public final RadioButton linearLaw = new RadioButton("Линейный закон");
+    public final RadioButton sqrLaw = new RadioButton("Квадратичный закон");
+    public final RadioButton exponentialLaw = new RadioButton("Экспоненциальный закон");
 
-    private final Button btn_create = new Button("Создать новую стац. частицу");
-    private final Button btn_delete = new Button("Удалить частицу");
-    private final Button btn_generate = new Button("Сгенерировать частицы");
-    private final Button btn_clear = new Button("Очистить поле");
+    public final Button btn_create = new Button("Создать новую стац. частицу");
+    public final Button btn_delete = new Button("Удалить частицу");
+    public final Button btn_generate = new Button("Сгенерировать частицы");
+    public final Button btn_clear = new Button("Очистить поле");
 
-    private final CheckBox btn_showDirection = new CheckBox("Показывать вектора");
-    private final CheckBox btn_showTrace = new CheckBox("Показывать след");
-    private final CheckBox btn_showRadius = new CheckBox("Показывать радиус R0");
+    public final CheckBox btn_showDirection = new CheckBox("Показывать вектора");
+    public final CheckBox btn_showTrace = new CheckBox("Показывать след");
+    public final CheckBox btn_showRadius = new CheckBox("Показывать радиус R0");
 
-    private final Button btn_showPlots = new Button("Открыть графики");
-    private final Button btn_startRecording = new Button("Начать запись");
-    private final Button btn_stopRecording = new Button("Остановить запись");
-    private final Button btn_uploadDataBase = new Button("Выгрузить тренды в БД");
+    public final Button btn_showPlots = new Button("Открыть графики");
+    public final Button btn_startRecording = new Button("Начать запись");
+    public final Button btn_stopRecording = new Button("Остановить запись");
+    public final Button btn_uploadDataBase = new Button("Выгрузить тренды в БД");
 
-    private final Button btn_start = new Button("Начать симуляцию");
-    private final Button btn_pause = new Button("Пауза");
-    private final Button btn_stop = new Button("Завершить симуляцию");
+    public final Button btn_start = new Button("Начать симуляцию");
+    public final Button btn_pause = new Button("Пауза");
+    public final Button btn_stop = new Button("Завершить симуляцию");
 
     VBox mainBox = new VBox();
 
-    public ControllerView() {
+    public View() {
         variables.setFont(Font.font("Segoe UI", FontWeight.BOLD, 15));
         laws.setFont(Font.font("Segoe UI", FontWeight.BOLD, 15));
         particleControll.setFont(Font.font("Segoe UI", FontWeight.BOLD, 15));
