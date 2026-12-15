@@ -37,7 +37,7 @@ Java_sources_GUI_Controller_NativePhysics_calculateForces(
     double fy = 0.0;
 
     const double safeR0 = (R0 > 1e-6) ? R0 : 50.0;
-    const double alphaNorm = alpha / 100.0;
+    const double alphaNorm = std::max(0.2, alpha / 35.0);
 
     for (jsize i = 0; i < n; ++i) {
         const double dx = movingX - sx[i];
@@ -46,21 +46,24 @@ Java_sources_GUI_Controller_NativePhysics_calculateForces(
 
         if (r < 1e-9) continue;
 
-        const double dr = r - R0;
         double F = 0.0;
 
         if (lawType == 0) {
-            // линейный F = k * (r - R0)
-            F = k * dr;
+            // линейный закон
+            // p = R0/r; F = k * p * (1 - p)
+            const double p = safeR0 / r;
+            F = k * p * (1.0 - p);
         } else if (lawType == 1) {
-            // квадратичный на R0
-            // F = k * (r - R0) * |r - R0| / R0
-            F = k * dr * std::abs(dr) / safeR0;
+            // квадратичный закон
+            // F = k * p^2 * (1 - p)
+            const double p = safeR0 / r;
+            F = k * p * p * (1.0 - p);
         } else {
-            // экспоненциальный
-            const double sign = (dr > 0.0) ? 1.0 : -1.0;
-            const double exponent = std::min(alphaNorm * std::abs(dr) / safeR0, 10.0);
-            F = k * sign * (std::exp(exponent) - 1.0);
+            // экспоненциальный закон
+            // F = 2k * exp(-alpha*u) * (1 - exp(-alpha*u)), u = (r - R0)/R0
+            const double u = (r - R0) / safeR0;
+            const double e = std::exp(-alphaNorm * u);
+            F = 2.0 * k * e * (1.0 - e);
         }
 
         fx -= F * (dx / r);
