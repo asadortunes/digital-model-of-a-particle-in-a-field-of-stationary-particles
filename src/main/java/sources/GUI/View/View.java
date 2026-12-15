@@ -52,7 +52,7 @@ public class View {
     public final Button btn_stop = new Button("Завершить симуляцию");
 
     // второе окно
-    public final Label labelCount = new Label("Сколько точек сгенерировать?");
+    public final Label labelCount = new Label("Сколько точек сгенерировать? (до 250)");
     public final TextField counts = new TextField();
     public final Button confirm = new Button("Генерировать");
     public final Button cancel = new Button("Отмена");

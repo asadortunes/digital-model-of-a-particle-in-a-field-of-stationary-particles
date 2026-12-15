@@ -32,6 +32,7 @@ public class Model extends Canvas {
     private boolean showTrace = false;
     private boolean showR0 = false;
 
+    // след
     private final List<Point2D> trace = new ArrayList<>();
     private static final int MAX_TRACE_POINTS = 1000;
 
@@ -80,7 +81,7 @@ public class Model extends Canvas {
         Random randomY = new Random();
 
         for (int i = 1; i <= counts; i++) {
-            points.add(new Point2D(randomX.nextDouble(50, getWidth()-50),
+            points.add(new Point2D(randomX.nextDouble(50, getWidth() - 50),
                     randomY.nextDouble(50, getHeight())));
         }
     }
@@ -180,46 +181,48 @@ public class Model extends Canvas {
 
         if (showVectors) {
             // скорость — зелёный
-            double[] vVec = clampVector(vx * 0.05, vy * 0.05, 140.0);
-            drawArrow(g, dynamicX, dynamicY, vVec[0], vVec[1], Color.LIME);
+            drawVector(g, dynamicX, dynamicY, vx, vy, 0.35, 18.0, 160.0, Color.LIME);
 
             // сила — оранжевый
-            double[] fVec = clampVector(fx * 0.015, fy * 0.015, 140.0);
-            drawArrow(g, dynamicX, dynamicY, fVec[0], fVec[1], Color.ORANGE);
+            drawVector(g, dynamicX, dynamicY, fx, fy, 2.5, 18.0, 160.0, Color.ORANGE);
 
             // ускорение — пурпурный
-            double[] aVec = clampVector(ax * 0.04, ay * 0.04, 110.0);
-            drawArrow(g, dynamicX, dynamicY, aVec[0], aVec[1], Color.MAGENTA);
+            drawVector(g, dynamicX, dynamicY, ax, ay, 10.0, 15.0, 120.0, Color.MAGENTA);
         }
     }
 
-    private double[] clampVector(double dx, double dy, double maxLen) {
-        double len = Math.hypot(dx, dy);
-        if (len > maxLen && len > 1e-9) {
-            dx = dx / len * maxLen;
-            dy = dy / len * maxLen;
-        }
-        return new double[]{dx, dy};
-    }
+    private void drawVector(GraphicsContext g,
+                            double x0, double y0,
+                            double rawDx, double rawDy,
+                            double scale,
+                            double minLen, double maxLen,
+                            Color color) {
+        double rawLen = Math.hypot(rawDx, rawDy);
+        if (rawLen < 1e-9) return;
 
-    private void drawArrow(GraphicsContext g, double x1, double y1,
-                           double dx, double dy, Color color) {
-        double length = Math.hypot(dx, dy);
-        if (length < 0.5) return;
+        double len = rawLen * scale;
+        if (len < minLen) len = minLen;
+        if (len > maxLen) len = maxLen;
 
-        double x2 = x1 + dx;
-        double y2 = y1 + dy;
+        double ux = rawDx / rawLen;
+        double uy = rawDy / rawLen;
+
+        double startOffset = 9.0;
+        double x1 = x0 + ux * startOffset;
+        double y1 = y0 + uy * startOffset;
+        double x2 = x1 + ux * len;
+        double y2 = y1 + uy * len;
 
         g.setStroke(color);
-        g.setLineWidth(2.0);
+        g.setLineWidth(2.5);
         g.strokeLine(x1, y1, x2, y2);
 
-        double angle = Math.atan2(dy, dx);
-        double arrowLen = Math.min(14.0, Math.max(6.0, length * 0.25));
-        double a1 = angle - Math.toRadians(25);
-        double a2 = angle + Math.toRadians(25);
+        double angle = Math.atan2(uy, ux);
+        double headLen = Math.min(16.0, Math.max(9.0, len * 0.3));
+        double a1 = angle - Math.toRadians(26);
+        double a2 = angle + Math.toRadians(26);
 
-        g.strokeLine(x2, y2, x2 - arrowLen * Math.cos(a1), y2 - arrowLen * Math.sin(a1));
-        g.strokeLine(x2, y2, x2 - arrowLen * Math.cos(a2), y2 - arrowLen * Math.sin(a2));
+        g.strokeLine(x2, y2, x2 - headLen * Math.cos(a1), y2 - headLen * Math.sin(a1));
+        g.strokeLine(x2, y2, x2 - headLen * Math.cos(a2), y2 - headLen * Math.sin(a2));
     }
 }
