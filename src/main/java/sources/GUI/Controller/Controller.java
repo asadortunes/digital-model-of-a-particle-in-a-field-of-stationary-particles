@@ -6,26 +6,40 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ToggleGroup;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import sources.GUI.View.View;
 import sources.GUI.View.Model;
+import sources.GUI.View.Plots;
+import sources.GUI.View.View;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Controller {
-    private Model modelView;
-    private View controlView;
+    private final Model modelView;
+    private final View controlView;
+    private final Stage primaryStage;
+
     private boolean isAddMode = false;
-    private Stage primaryStage;
     private boolean isDeleteMode = false;
+    private boolean isRunning = false;
+
     private static final double MAX_SPEED = 2500.0;
     private static final int SUBSTEPS = 4;
     private static final double TIME_SCALE = 2.0;
+
     private long lastNow = 0;
+    private double simTimeSec = 0.0;
 
     private final NativePhysics nativePhysics = new NativePhysics();
     private AnimationTimer timer;
-    private boolean isRunning = false;
     private ToggleGroup lawGroup;
+
+    // тренды
+    private final List<TrendSample> trendHistory = new ArrayList<>();
+    private final List<Plots> plotsWindows = new ArrayList<>();
+    private boolean isRecording = false;
+    private long recordIntervalMs = 100;
+    private double lastRecordSimTimeSec = -1.0;
+    private static final int MAX_TREND_POINTS = 10000;
 
     public Controller(Model modelView, View controlView, Stage primaryStage) {
         this.modelView = modelView;
@@ -48,11 +62,17 @@ public class Controller {
             isAddMode = true;
             setStateControllerElements(true);
         });
+
         controlView.btn_delete.setOnAction(event -> {
             isDeleteMode = true;
             setStateControllerElements(true);
         });
-        controlView.btn_clear.setOnAction(event -> modelView.clearPoints());
+
+        controlView.btn_clear.setOnAction(event -> {
+            modelView.clearPoints();
+            modelView.render(modelView.getPoints());
+        });
+
         controlView.btn_generate.setOnAction(actionEvent ->
                 requestGenerateCount(primaryStage));
 
@@ -60,28 +80,27 @@ public class Controller {
             if (isAddMode) {
                 modelView.addPoint(x, y);
                 modelView.render(modelView.getPoints());
-
                 isAddMode = false;
                 setStateControllerElements(false);
             }
             if (isDeleteMode) {
                 modelView.deletePoint(x, y);
                 modelView.render(modelView.getPoints());
-
                 isDeleteMode = false;
                 setStateControllerElements(false);
             }
         });
 
-        // Привязка чекбоксов визуализации
         controlView.btn_showDirection.selectedProperty().addListener((obs, oldV, newV) -> {
             modelView.setShowVectors(newV);
             modelView.render(modelView.getPoints());
         });
+
         controlView.btn_showTrace.selectedProperty().addListener((obs, oldV, newV) -> {
             modelView.setShowTrace(newV);
             modelView.render(modelView.getPoints());
         });
+
         controlView.btn_showRadius.selectedProperty().addListener((obs, oldV, newV) -> {
             modelView.setShowR0(newV);
             modelView.render(modelView.getPoints());
@@ -92,32 +111,58 @@ public class Controller {
                 isRunning = true;
                 lastNow = 0;
                 timer.start();
+                controlView.btn_start.setDisable(isRunning);
             }
         });
+
         controlView.btn_pause.setOnAction(event -> {
             if (isRunning) {
                 isRunning = false;
                 timer.stop();
+                controlView.btn_start.setDisable(isRunning);
             }
         });
+
         controlView.btn_stop.setOnAction(event -> {
             if (isRunning) {
                 timer.stop();
                 isRunning = false;
+                controlView.btn_start.setDisable(isRunning);
             }
             modelView.resetDynamic();
+            simTimeSec = 0.0;
+            lastRecordSimTimeSec = -1.0;
+            trendHistory.clear();
+            notifyPlots();
             modelView.render(modelView.getPoints());
         });
 
         lawGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
             modelView.setVelocity(0.0, 0.0);
         });
+
+        controlView.btn_showPlots.setOnAction(event -> {
+            Plots plots = new Plots(this);
+            plotsWindows.add(plots);
+            plots.show();
+        });
+
+        controlView.btn_startRecording.setOnAction(event -> {
+            isRecording = true;
+            lastRecordSimTimeSec = -1.0;
+            controlView.btn_startRecording.setDisable(isRecording);
+        });
+
+        controlView.btn_stopRecording.setOnAction(event -> {
+            isRecording = false;
+            controlView.btn_startRecording.setDisable(isRecording);
+        });
     }
 
     private int getSelectedLawType() {
         if (controlView.sqrLaw.isSelected()) return 1;
         if (controlView.exponentialLaw.isSelected()) return 2;
-        return 0;
+        return 0; // линейный
     }
 
     private void initSimulationTimer() {
@@ -190,6 +235,8 @@ public class Controller {
                 if (y < margin) { y = margin; vy = -vy; }
                 if (y > modelView.getHeight() - margin) { y = modelView.getHeight() - margin; vy = -vy; }
 
+                simTimeSec += dt;
+
                 modelView.setDynamicPosition(x, y);
                 modelView.setVelocity(vx, vy);
                 modelView.setForce(lastFx, lastFy);
@@ -197,10 +244,61 @@ public class Controller {
                 modelView.setR0(R0);
 
                 modelView.addTracePoint();
-
                 modelView.render(points);
+
+                if (isRecording) {
+                    double intervalSec = recordIntervalMs / 1000.0;
+                    if (lastRecordSimTimeSec < 0 ||
+                            (simTimeSec - lastRecordSimTimeSec) >= intervalSec) {
+                        lastRecordSimTimeSec = simTimeSec;
+
+                        double speed = Math.hypot(vx, vy);
+                        double forceMag = Math.hypot(lastFx, lastFy);
+                        double energy = 0.5 * mass * speed * speed;
+
+                        double minDist = Double.POSITIVE_INFINITY;
+                        for (int i = 0; i < n; i++) {
+                            double d = Math.hypot(x - staticX[i], y - staticY[i]);
+                            if (d < minDist) minDist = d;
+                        }
+                        if (n == 0) minDist = 0.0;
+
+                        trendHistory.add(new TrendSample(
+                                simTimeSec, x, y, speed, forceMag, energy, minDist
+                        ));
+
+                        if (trendHistory.size() > MAX_TREND_POINTS) {
+                            trendHistory.remove(0);
+                        }
+
+                        notifyPlots();
+                    }
+                }
             }
         };
+    }
+
+    public List<TrendSample> getTrendHistory() {
+        return trendHistory;
+    }
+
+    public void clearTrends() {
+        trendHistory.clear();
+        notifyPlots();
+    }
+
+    public void setRecordIntervalMs(long ms) {
+        this.recordIntervalMs = Math.max(20, ms);
+    }
+
+    public void removePlotsWindow(Plots plots) {
+        plotsWindows.remove(plots);
+    }
+
+    private void notifyPlots() {
+        for (Plots p : plotsWindows) {
+            p.onTrendsUpdated(trendHistory);
+        }
     }
 
     public void requestGenerateCount(Stage owner) {
@@ -214,7 +312,7 @@ public class Controller {
         controlView.confirm.setOnAction(event -> {
             String generateText = controlView.counts.getText().trim();
 
-            if (generateText == null || generateText.isEmpty()) {
+            if (generateText.isEmpty()) {
                 Alert err = new Alert(Alert.AlertType.WARNING);
                 err.setTitle("Пустое значение");
                 err.setHeaderText("Введённое значение пустое!");
@@ -231,6 +329,13 @@ public class Controller {
                     err.showAndWait();
                     return;
                 }
+                if (generateCounts > 250) {
+                    Alert err = new Alert(Alert.AlertType.WARNING);
+                    err.setTitle("Невозможное значение");
+                    err.setHeaderText("Введённое значение превысило максимально допустимое.");
+                    err.showAndWait();
+                    return;
+                }
                 modelView.generateParticles(generateCounts);
                 modelView.render(modelView.getPoints());
             } catch (NumberFormatException e) {
@@ -240,6 +345,7 @@ public class Controller {
                 err.showAndWait();
             }
         });
+
         controlView.cancel.setOnAction(event -> generateStage.close());
 
         generateStage.showAndWait();
