@@ -31,7 +31,7 @@ public class App extends Application {
         modelStage.setScene(modelScene);
         modelStage.show();
 
-        Controller controller = new Controller(modelView, controllerView);
+        Controller controller = new Controller(modelView, controllerView, primaryStage);
     }
 
     public static void main(String[] args) {

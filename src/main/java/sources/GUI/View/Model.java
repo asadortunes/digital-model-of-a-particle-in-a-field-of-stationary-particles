@@ -8,11 +8,32 @@ import javafx.scene.paint.Color;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.function.BiConsumer;
 
 public class Model extends Canvas {
     private final List<Point2D> points = new ArrayList<>();
     private BiConsumer<Double, Double> onCanvasClicked;
+    private final int WIDTH = 20;
+    private final int HEIGTH = 20;
+    private final Color STATIC_PARTICLE_COLOR = Color.BLUE;
+    private final Color DYNAMIC_PARTICLE_COLOR = Color.RED;
+
+    private double dynamicX = 350.0;
+    private double dynamicY = 300.0;
+    private double vx = 0.0;
+    private double vy = 0.0;
+
+    private double fx = 0.0, fy = 0.0;
+    private double ax = 0.0, ay = 0.0;
+    private double r0 = 50.0;
+
+    private boolean showVectors = false;
+    private boolean showTrace = false;
+    private boolean showR0 = false;
+
+    private final List<Point2D> trace = new ArrayList<>();
+    private static final int MAX_TRACE_POINTS = 1000;
 
     public Model() {
         super(800, 600);
@@ -37,25 +58,168 @@ public class Model extends Canvas {
         points.add(new Point2D(x, y));
     }
 
+    public void deletePoint(double x, double y) {
+        final double halfW = WIDTH  / 2.0;
+        final double halfH = HEIGTH / 2.0;
+
+        points.removeIf(point -> {
+            double pointX = point.getX();
+            double pointY = point.getY();
+            return x >= pointX - halfW && x <= pointX + halfW
+                    && y >= pointY - halfH && y <= pointY + halfH;
+        });
+    }
+
+    public void clearPoints() {
+        points.clear();
+        render(points);
+    }
+
+    public void generateParticles(int counts) {
+        Random randomX = new Random();
+        Random randomY = new Random();
+
+        for (int i = 1; i <= counts; i++) {
+            points.add(new Point2D(randomX.nextDouble(50, getWidth()-50),
+                    randomY.nextDouble(50, getHeight())));
+        }
+    }
+
+    public double getDynamicX() { return dynamicX; }
+    public double getDynamicY() { return dynamicY; }
+    public double getVx() { return vx; }
+    public double getVy() { return vy; }
+
+    public void setDynamicPosition(double x, double y) {
+        this.dynamicX = x;
+        this.dynamicY = y;
+    }
+
+    public void setVelocity(double vx, double vy) {
+        this.vx = vx;
+        this.vy = vy;
+    }
+
+    public void setForce(double fx, double fy) {
+        this.fx = fx;
+        this.fy = fy;
+    }
+
+    public void setAcceleration(double ax, double ay) {
+        this.ax = ax;
+        this.ay = ay;
+    }
+
+    public void setR0(double r0) {
+        this.r0 = r0;
+    }
+
+    public void setShowVectors(boolean show) { this.showVectors = show; }
+    public void setShowTrace(boolean show) { this.showTrace = show; }
+    public void setShowR0(boolean show) { this.showR0 = show; }
+
+    public boolean isShowTrace() { return showTrace; }
+
+    public void addTracePoint() {
+        if (trace.size() >= MAX_TRACE_POINTS) {
+            trace.remove(0);
+        }
+        trace.add(new Point2D(dynamicX, dynamicY));
+    }
+
+    public void clearTrace() {
+        trace.clear();
+    }
+
+    public void resetDynamic() {
+        this.dynamicX = 350.0;
+        this.dynamicY = 300.0;
+        this.vx = 0.0;
+        this.vy = 0.0;
+        this.fx = 0.0;
+        this.fy = 0.0;
+        this.ax = 0.0;
+        this.ay = 0.0;
+        this.trace.clear();
+    }
+
     public void render(List<Point2D> staticParticles) {
         GraphicsContext g = this.getGraphicsContext2D();
 
         g.setFill(Color.BLACK);
         g.fillRect(0, 0, getWidth(), getHeight());
 
-        g.setFill(Color.BLUE);
+        if (showTrace && trace.size() > 1) {
+            g.setStroke(Color.rgb(255, 200, 0, 0.75));
+            g.setLineWidth(1.5);
+            g.beginPath();
+            g.moveTo(trace.get(0).getX(), trace.get(0).getY());
+            for (int i = 1; i < trace.size(); i++) {
+                g.lineTo(trace.get(i).getX(), trace.get(i).getY());
+            }
+            g.stroke();
+        }
+
+        if (showR0 && r0 > 0) {
+            g.setStroke(Color.CYAN);
+            g.setLineWidth(1.2);
+            g.setLineDashes(6, 6);
+            for (Point2D p : staticParticles) {
+                g.strokeOval(p.getX() - r0, p.getY() - r0, r0 * 2, r0 * 2);
+            }
+            g.setLineDashes();
+        }
+
+        g.setFill(STATIC_PARTICLE_COLOR);
         for (Point2D p : staticParticles) {
-            g.fillOval(p.getX() - 10, p.getY() - 10, 20, 20);
+            g.fillOval(p.getX() - 10, p.getY() - 10, WIDTH, HEIGTH);
         }
 
-        g.setFill(Color.RED);
-        g.fillOval(350 - 7.5, 300 - 7.5, 15, 15);
+        g.setFill(DYNAMIC_PARTICLE_COLOR);
+        g.fillOval(dynamicX - 7.5, dynamicY - 7.5, 15, 15);
 
-        if (!staticParticles.isEmpty()) {
-            g.setStroke(Color.YELLOW);
-            g.setLineWidth(2);
-            Point2D first = staticParticles.get(0);
-            g.strokeLine(350, 300, first.getX(), first.getY());
+        if (showVectors) {
+            // скорость — зелёный
+            double[] vVec = clampVector(vx * 0.05, vy * 0.05, 140.0);
+            drawArrow(g, dynamicX, dynamicY, vVec[0], vVec[1], Color.LIME);
+
+            // сила — оранжевый
+            double[] fVec = clampVector(fx * 0.015, fy * 0.015, 140.0);
+            drawArrow(g, dynamicX, dynamicY, fVec[0], fVec[1], Color.ORANGE);
+
+            // ускорение — пурпурный
+            double[] aVec = clampVector(ax * 0.04, ay * 0.04, 110.0);
+            drawArrow(g, dynamicX, dynamicY, aVec[0], aVec[1], Color.MAGENTA);
         }
+    }
+
+    private double[] clampVector(double dx, double dy, double maxLen) {
+        double len = Math.hypot(dx, dy);
+        if (len > maxLen && len > 1e-9) {
+            dx = dx / len * maxLen;
+            dy = dy / len * maxLen;
+        }
+        return new double[]{dx, dy};
+    }
+
+    private void drawArrow(GraphicsContext g, double x1, double y1,
+                           double dx, double dy, Color color) {
+        double length = Math.hypot(dx, dy);
+        if (length < 0.5) return;
+
+        double x2 = x1 + dx;
+        double y2 = y1 + dy;
+
+        g.setStroke(color);
+        g.setLineWidth(2.0);
+        g.strokeLine(x1, y1, x2, y2);
+
+        double angle = Math.atan2(dy, dx);
+        double arrowLen = Math.min(14.0, Math.max(6.0, length * 0.25));
+        double a1 = angle - Math.toRadians(25);
+        double a2 = angle + Math.toRadians(25);
+
+        g.strokeLine(x2, y2, x2 - arrowLen * Math.cos(a1), y2 - arrowLen * Math.sin(a1));
+        g.strokeLine(x2, y2, x2 - arrowLen * Math.cos(a2), y2 - arrowLen * Math.sin(a2));
     }
 }

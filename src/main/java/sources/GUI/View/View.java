@@ -2,7 +2,10 @@ package sources.GUI.View;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
@@ -20,11 +23,11 @@ public class View {
     public final Label visual = new Label("Визуал");
     public final Label trends = new Label("Тренды");
 
-    public final Slider r0 = new Slider(0, 100, 50);
-    public final Slider k = new Slider(0, 100, 50);
-    public final Slider alpha = new Slider(0, 100, 50);
-    public final Slider m = new Slider(0, 100, 50);
-    public final Slider dt = new Slider(0, 100, 50);
+    public final Slider r0 = new Slider(0, 100, 50); // крит радиус
+    public final Slider k = new Slider(0, 100, 50); // множитель интенсивности
+    public final Slider alpha = new Slider(0, 100, 50); // скорость наростания силы
+    public final Slider m = new Slider(0, 100, 50); // масса
+    public final Slider dt = new Slider(0, 100, 50); // шаг интегрирования
 
     public final RadioButton linearLaw = new RadioButton("Линейный закон");
     public final RadioButton sqrLaw = new RadioButton("Квадратичный закон");
@@ -47,6 +50,12 @@ public class View {
     public final Button btn_start = new Button("Начать симуляцию");
     public final Button btn_pause = new Button("Пауза");
     public final Button btn_stop = new Button("Завершить симуляцию");
+
+    // второе окно
+    public final Label labelCount = new Label("Сколько точек сгенерировать?");
+    public final TextField counts = new TextField();
+    public final Button confirm = new Button("Генерировать");
+    public final Button cancel = new Button("Отмена");
 
     VBox mainBox = new VBox();
 
@@ -137,6 +146,31 @@ public class View {
                 hbox_for_particleController, hbox_for_createDelete, hbox_for_generateClear,
                 hbox_for_visual, hbox_for_vector, hbox_for_trace, hbox_for_r0, hbox_for_trends,
                 hbox_for_startStopRecording, hbox_for_plotsUpload, hbox_for_startPauseStop);
+    }
+
+    public Scene buildGenerateWindow() {
+        HBox request = new HBox();
+        HBox textFieldCounts = new HBox();
+        HBox boxButtons = new HBox(20);
+
+        VBox mainBox = new VBox();
+
+        request.getChildren().add(labelCount);
+        request.setPadding(new Insets(0, 0, 10, 0));
+        request.setAlignment(Pos.CENTER);
+
+        textFieldCounts.getChildren().add(counts);
+        textFieldCounts.setPadding(new Insets(10, 0, 20, 0));
+        textFieldCounts.setAlignment(Pos.CENTER);
+
+        boxButtons.getChildren().addAll(confirm, cancel);
+        boxButtons.setPadding(new Insets(20, 0, 0, 0));
+        boxButtons.setAlignment(Pos.CENTER);
+
+        mainBox.getChildren().addAll(request, textFieldCounts, boxButtons);
+        mainBox.setAlignment(Pos.CENTER);
+
+        return new Scene(mainBox, 320, 240);
     }
 
     public VBox getMainPane() { return this.mainBox; }
