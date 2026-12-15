@@ -3,7 +3,6 @@ package sources.GUI.Controller;
 public class NativePhysics {
 
     static {
-        // Ищет libparticle_jni.so / particle_jni.dll / libparticle_jni.dylib
         System.loadLibrary("particle_jni");
     }
 
