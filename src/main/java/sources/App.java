@@ -14,7 +14,7 @@ public class App extends Application {
     public void start(Stage primaryStage) {
         View controllerView = new View();
 
-        Scene controlScene = new Scene(controllerView.getMainPane(), 420, 700);
+        Scene controlScene = new Scene(controllerView.getMainPane(), 450, 700);
 
         primaryStage.setTitle("Панель управления");
         primaryStage.setScene(controlScene);
