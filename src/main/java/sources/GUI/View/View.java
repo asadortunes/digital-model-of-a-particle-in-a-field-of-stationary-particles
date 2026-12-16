@@ -46,6 +46,7 @@ public class View {
     public final Button btn_startRecording = new Button("Начать запись");
     public final Button btn_stopRecording = new Button("Остановить запись");
     public final Button btn_uploadDataBase = new Button("Выгрузить тренды в БД");
+    public final Button btn_loadDataBase = new Button("Загрузить из БД");
 
     public final Button btn_start = new Button("Начать симуляцию");
     public final Button btn_pause = new Button("Пауза");
@@ -116,7 +117,7 @@ public class View {
 
         hbox_for_trends.getChildren().add(trends);
         hbox_for_startStopRecording.getChildren().addAll(btn_startRecording, btn_stopRecording);
-        hbox_for_plotsUpload.getChildren().addAll(btn_showPlots, btn_uploadDataBase);
+        hbox_for_plotsUpload.getChildren().addAll(btn_showPlots, btn_uploadDataBase, btn_loadDataBase);
 
         hbox_for_startPauseStop.getChildren().addAll(btn_start, btn_pause, btn_stop);
 
