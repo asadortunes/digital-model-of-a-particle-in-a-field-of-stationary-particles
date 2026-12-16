@@ -2,13 +2,28 @@ package sources.GUI.Controller;
 
 import javafx.animation.AnimationTimer;
 import javafx.geometry.Point2D;
+
 import javafx.scene.control.Alert;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.layout.VBox;
+
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+
 import sources.GUI.View.Model;
 import sources.GUI.View.Plots;
 import sources.GUI.View.View;
+
+import java.sql.SQLException;
+
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +70,9 @@ public class Controller {
         initHandlers();
         initSimulationTimer();
         modelView.render(modelView.getPoints());
+        controlView.btn_pause.setDisable(!isRunning);
+        controlView.btn_stop.setDisable(!isRunning);
+        controlView.btn_stopRecording.setDisable(!isRecording);
     }
 
     private void initHandlers() {
@@ -112,6 +130,8 @@ public class Controller {
                 lastNow = 0;
                 timer.start();
                 controlView.btn_start.setDisable(isRunning);
+                controlView.btn_pause.setDisable(!isRunning);
+                controlView.btn_stop.setDisable(!isRunning);
             }
         });
 
@@ -120,6 +140,8 @@ public class Controller {
                 isRunning = false;
                 timer.stop();
                 controlView.btn_start.setDisable(isRunning);
+                controlView.btn_pause.setDisable(!isRunning);
+                controlView.btn_stop.setDisable(isRunning);
             }
         });
 
@@ -128,7 +150,9 @@ public class Controller {
                 timer.stop();
                 isRunning = false;
                 controlView.btn_start.setDisable(isRunning);
+                controlView.btn_pause.setDisable(!isRunning);
             }
+            controlView.btn_stop.setDisable(!isRunning);
             modelView.resetDynamic();
             simTimeSec = 0.0;
             lastRecordSimTimeSec = -1.0;
@@ -151,12 +175,17 @@ public class Controller {
             isRecording = true;
             lastRecordSimTimeSec = -1.0;
             controlView.btn_startRecording.setDisable(isRecording);
+            controlView.btn_stopRecording.setDisable(!isRecording);
         });
 
         controlView.btn_stopRecording.setOnAction(event -> {
             isRecording = false;
             controlView.btn_startRecording.setDisable(isRecording);
+            controlView.btn_stopRecording.setDisable(!isRecording);
         });
+
+        controlView.btn_uploadDataBase.setOnAction(event -> uploadTrendsToDatabase());
+        controlView.btn_loadDataBase.setOnAction(event -> loadTrendsFromDatabase());
     }
 
     private int getSelectedLawType() {
@@ -349,6 +378,109 @@ public class Controller {
         controlView.cancel.setOnAction(event -> generateStage.close());
 
         generateStage.showAndWait();
+    }
+
+    private void uploadTrendsToDatabase() {
+        if (trendHistory.isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Нет трендов",
+                    "Тренды пусты", "Сначала включите запись трендов и запустите симуляцию.");
+            return;
+        }
+
+        Set<String> selected = showParameterSelectionDialog(
+                "Сохранение в БД", "Выберите параметры для выгрузки в SQLite");
+        if (selected == null || selected.isEmpty()) return;
+
+        try {
+            int saved = TrendDatabase.saveTrends(trendHistory, selected);
+            showAlert(Alert.AlertType.INFORMATION, "Сохранение в БД",
+                    "Тренды сохранены",
+                    "Сохранено записей: " + saved +
+                            "\nФайл БД: trends.db");
+        } catch (SQLException e) {
+            showAlert(Alert.AlertType.ERROR, "Ошибка БД",
+                    "Не удалось сохранить тренды", e.getMessage());
+        }
+    }
+
+    private void loadTrendsFromDatabase() {
+        Set<String> selected = showParameterSelectionDialog(
+                "Загрузка из БД", "Выберите параметры для загрузки из SQLite");
+        if (selected == null || selected.isEmpty()) return;
+
+        try {
+            Map<String, List<double[]>> loaded = TrendDatabase.loadTrends(selected);
+            if (loaded.isEmpty()) {
+                showAlert(Alert.AlertType.INFORMATION, "Загрузка из БД",
+                        "Данные не найдены",
+                        "В базе данных нет записей для выбранных параметров.");
+                return;
+            }
+
+            int totalPoints = loaded.values().stream().mapToInt(List::size).sum();
+            Plots.showLoadedTrends(loaded);
+
+            showAlert(Alert.AlertType.INFORMATION, "Загрузка из БД",
+                    "Данные загружены",
+                    "Параметров: " + loaded.size() +
+                            "\nВсего точек: " + totalPoints +
+                            "\nБД: " + TrendDatabase.getDatabasePath());
+        } catch (SQLException e) {
+            showAlert(Alert.AlertType.ERROR, "Ошибка БД",
+                    "Не удалось загрузить тренды", e.getMessage());
+        }
+    }
+
+    private Set<String> showParameterSelectionDialog(String title, String header) {
+        Dialog<Set<String>> dialog = new Dialog<>();
+        dialog.setTitle(title);
+        dialog.setHeaderText(header);
+
+        ButtonType okBtn = new ButtonType("OK", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(okBtn, ButtonType.CANCEL);
+
+        CheckBox cbX = new CheckBox("X");
+        CheckBox cbY = new CheckBox("Y");
+        CheckBox cbSpeed = new CheckBox("Скорость");
+        CheckBox cbForce = new CheckBox("Сила");
+        CheckBox cbEnergy = new CheckBox("Кин. энергия");
+        CheckBox cbMinDist = new CheckBox("r ближайшей");
+
+        cbX.setSelected(true);
+        cbY.setSelected(true);
+        cbSpeed.setSelected(true);
+        cbForce.setSelected(true);
+        cbEnergy.setSelected(true);
+        cbMinDist.setSelected(true);
+
+        VBox box = new VBox(8, cbX, cbY, cbSpeed, cbForce, cbEnergy, cbMinDist);
+        box.setPadding(new javafx.geometry.Insets(10));
+        dialog.getDialogPane().setContent(box);
+
+        dialog.setResultConverter(btn -> {
+            if (btn == okBtn) {
+                Set<String> set = new LinkedHashSet<>();
+                if (cbX.isSelected()) set.add("X");
+                if (cbY.isSelected()) set.add("Y");
+                if (cbSpeed.isSelected()) set.add("Скорость");
+                if (cbForce.isSelected()) set.add("Сила");
+                if (cbEnergy.isSelected()) set.add("Кин. энергия");
+                if (cbMinDist.isSelected()) set.add("r ближайшей");
+                return set;
+            }
+            return null;
+        });
+
+        Optional<Set<String>> res = dialog.showAndWait();
+        return res.orElse(null);
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String header, String content) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(header);
+        alert.setContentText(content);
+        alert.showAndWait();
     }
 
     public void setStateControllerElements(boolean state) {
