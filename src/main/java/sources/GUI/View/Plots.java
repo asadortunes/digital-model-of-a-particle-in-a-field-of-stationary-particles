@@ -14,6 +14,7 @@ import sources.GUI.Controller.TrendSample;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class Plots {
     private final Controller controller;
@@ -203,5 +204,34 @@ public class Plots {
         List<TrendSample> all = controller.getTrendHistory();
         if (all.size() < 2) return 0.0;
         return all.get(all.size() - 1).time - all.get(0).time;
+    }
+
+    public static void showLoadedTrends(Map<String, List<double[]>> data) {
+        Stage stage = new Stage();
+        stage.setTitle("Загруженные тренды из БД");
+
+        NumberAxis xAxis = new NumberAxis();
+        xAxis.setLabel("Время, с");
+        NumberAxis yAxis = new NumberAxis();
+        yAxis.setLabel("Значение");
+        yAxis.setForceZeroInRange(false);
+
+        LineChart<Number, Number> chart = new LineChart<>(xAxis, yAxis);
+        chart.setAnimated(false);
+        chart.setCreateSymbols(false);
+        chart.setTitle("Тренды, загруженные из SQLite");
+
+        for (Map.Entry<String, List<double[]>> e : data.entrySet()) {
+            XYChart.Series<Number, Number> series = new XYChart.Series<>();
+            series.setName(e.getKey());
+            for (double[] pair : e.getValue()) {
+                series.getData().add(new XYChart.Data<>(pair[0], pair[1]));
+            }
+            chart.getData().add(series);
+        }
+
+        Scene scene = new Scene(chart, 900, 600);
+        stage.setScene(scene);
+        stage.show();
     }
 }
