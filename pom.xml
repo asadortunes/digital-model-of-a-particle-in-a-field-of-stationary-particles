@@ -17,18 +17,15 @@
         <junit.version>5.13.1</junit.version>
         <main.class>sources.App</main.class>
 
-        <!-- Пути к нативным исходникам и результатам сборки -->
         <native.src.dir>${project.basedir}/src/main/native/physic_calculating</native.src.dir>
         <cmake.build.dir>${project.build.directory}/cmake-build</cmake.build.dir>
         <native.out.dir>${project.build.directory}/native</native.out.dir>
 
-        <!-- Пути к инструментам Visual Studio 2022 Community -->
         <vs.vcvars>C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat</vs.vcvars>
         <ninja.exe>C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe</ninja.exe>
     </properties>
 
     <dependencies>
-        <!-- JavaFX (scope compile, чтобы IDE видела классы при написании кода) -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
@@ -45,18 +42,22 @@
             <version>${javafx.version}</version>
         </dependency>
 
-        <!-- JUnit 5 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
+
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <version>3.45.3.0</version>
+        </dependency>
     </dependencies>
 
     <build>
         <plugins>
-            <!-- 1. Компиляция Java + генерация .h прямо в папку C++ -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -70,14 +71,12 @@
                 </configuration>
             </plugin>
 
-            <!-- 2. Тесты JUnit 5 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.4</version>
             </plugin>
 
-            <!-- 3. Упаковка JAR -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
@@ -91,7 +90,6 @@
                 </configuration>
             </plugin>
 
-            <!-- 4. Запуск JavaFX с путём к нативной библиотеке -->
             <plugin>
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>
@@ -104,13 +102,11 @@
                 </configuration>
             </plugin>
 
-            <!-- 5. Сборка C++ через CMake + Ninja (в фазе process-classes, после генерации .h) -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.1.0</version>
                 <executions>
-                    <!-- Шаг 1: конфигурация CMake с генератором Ninja -->
                     <execution>
                         <id>cmake-configure</id>
                         <phase>process-classes</phase>
@@ -127,7 +123,6 @@
                         </configuration>
                     </execution>
 
-                    <!-- Шаг 2: сборка библиотеки (Ninja не требует -config) -->
                     <execution>
                         <id>cmake-build</id>
                         <phase>process-classes</phase>
@@ -144,7 +139,6 @@
                         </configuration>
                     </execution>
 
-                    <!-- Шаг 3: установка .dll в target/native -->
                     <execution>
                         <id>cmake-install</id>
                         <phase>process-classes</phase>
