@@ -57,7 +57,7 @@ Java_sources_Controller_NativePhysics_calculateForces(
             F = k * p * p * (1.0 - p);
         } else {
             // экспоненциальный
-            const double u = (r - safeR0) / safeR0;   // было: (r - R0) / safeR0
+            const double u = (r - safeR0) / safeR0;
             const double e = std::exp(-alphaNorm * u);
             F = 2.0 * k * e * (1.0 - e);
         }
