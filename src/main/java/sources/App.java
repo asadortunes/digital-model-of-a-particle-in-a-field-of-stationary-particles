@@ -4,9 +4,9 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-import sources.GUI.Controller.Controller;
-import sources.GUI.View.View;
-import sources.GUI.View.Model;
+import sources.Controller.Controller;
+import sources.View.View;
+import sources.View.Model;
 
 public class App extends Application {
 
