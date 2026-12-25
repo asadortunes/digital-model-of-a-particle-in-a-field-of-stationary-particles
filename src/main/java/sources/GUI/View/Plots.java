@@ -2,13 +2,16 @@ package sources.GUI.View;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+
 import javafx.scene.Scene;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+
 import javafx.stage.Stage;
+
 import sources.GUI.Controller.Controller;
 import sources.GUI.Controller.TrendSample;
 
