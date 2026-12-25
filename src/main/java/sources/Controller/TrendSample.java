@@ -1,4 +1,4 @@
-package sources.GUI.Controller;
+package sources.Controller;
 
 public class TrendSample {
     public final double time; // время симуляции

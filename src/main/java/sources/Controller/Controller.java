@@ -1,4 +1,4 @@
-package sources.GUI.Controller;
+package sources.Controller;
 
 import javafx.animation.AnimationTimer;
 import javafx.geometry.Point2D;
@@ -14,9 +14,9 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-import sources.GUI.View.Model;
-import sources.GUI.View.Plots;
-import sources.GUI.View.View;
+import sources.View.Model;
+import sources.View.Plots;
+import sources.View.View;
 
 import java.sql.SQLException;
 

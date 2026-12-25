@@ -1,4 +1,4 @@
-package sources.GUI.View;
+package sources.View;
 
 public class BaseView {
 }

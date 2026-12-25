@@ -1,4 +1,4 @@
-package sources.GUI.View;
+package sources.View;
 
 import javafx.geometry.Point2D;
 import javafx.scene.canvas.Canvas;

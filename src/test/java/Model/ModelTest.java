@@ -6,7 +6,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import sources.GUI.View.Model;
+import sources.View.Model;
 
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;

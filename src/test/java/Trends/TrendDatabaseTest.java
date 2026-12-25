@@ -4,8 +4,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import sources.GUI.Controller.TrendDatabase;
-import sources.GUI.Controller.TrendSample;
+import sources.Controller.TrendDatabase;
+import sources.Controller.TrendSample;
 
 import java.io.File;
 import java.sql.Connection;

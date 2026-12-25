@@ -1,4 +1,4 @@
-package sources.GUI.View;
+package sources.View;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -12,8 +12,8 @@ import javafx.scene.layout.*;
 
 import javafx.stage.Stage;
 
-import sources.GUI.Controller.Controller;
-import sources.GUI.Controller.TrendSample;
+import sources.Controller.Controller;
+import sources.Controller.TrendSample;
 
 import java.util.ArrayList;
 import java.util.List;

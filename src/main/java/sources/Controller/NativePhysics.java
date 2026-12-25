@@ -1,4 +1,4 @@
-package sources.GUI.Controller;
+package sources.Controller;
 
 public class NativePhysics {
 

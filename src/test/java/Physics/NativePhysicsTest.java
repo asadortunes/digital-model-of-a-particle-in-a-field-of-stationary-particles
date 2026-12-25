@@ -3,7 +3,7 @@ package Physics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import sources.GUI.Controller.NativePhysics;
+import sources.Controller.NativePhysics;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;

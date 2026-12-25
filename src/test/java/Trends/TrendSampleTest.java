@@ -2,7 +2,7 @@ package Trends;
 
 import org.junit.jupiter.api.Test;
 
-import sources.GUI.Controller.TrendSample;
+import sources.Controller.TrendSample;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

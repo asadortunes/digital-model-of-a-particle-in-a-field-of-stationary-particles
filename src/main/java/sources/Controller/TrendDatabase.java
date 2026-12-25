@@ -1,4 +1,4 @@
-package sources.GUI.Controller;
+package sources.Controller;
 
 import java.io.File;
 import java.sql.*;
