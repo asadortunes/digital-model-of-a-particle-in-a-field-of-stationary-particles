@@ -2,10 +2,9 @@
 #include <jni.h>
 #include <cmath>
 #include <algorithm>
-#include "sources_GUI_Controller_NativePhysics.h"
 
 extern "C" JNIEXPORT jdoubleArray JNICALL
-Java_sources_GUI_Controller_NativePhysics_calculateForces(
+Java_sources_Controller_NativePhysics_calculateForces(
     JNIEnv* env,
     jobject,
     jdouble movingX,
@@ -23,7 +22,7 @@ Java_sources_GUI_Controller_NativePhysics_calculateForces(
 
     const jsize nX = env->GetArrayLength(staticXArr);
     const jsize nY = env->GetArrayLength(staticYArr);
-    const jsize n = (nX < nY) ? nX : nY;
+    const jsize n  = (nX < nY) ? nX : nY;
 
     jdouble* sx = env->GetDoubleArrayElements(staticXArr, nullptr);
     jdouble* sy = env->GetDoubleArrayElements(staticYArr, nullptr);
@@ -36,32 +35,29 @@ Java_sources_GUI_Controller_NativePhysics_calculateForces(
     double fx = 0.0;
     double fy = 0.0;
 
-    const double safeR0 = (R0 > 1e-6) ? R0 : 50.0;
+    const double safeR0    = (R0 > 1e-6) ? R0 : 50.0;
     const double alphaNorm = std::max(0.2, alpha / 35.0);
 
     for (jsize i = 0; i < n; ++i) {
         const double dx = movingX - sx[i];
         const double dy = movingY - sy[i];
-        const double r = std::sqrt(dx * dx + dy * dy);
+        const double r  = std::sqrt(dx * dx + dy * dy);
 
         if (r < 1e-9) continue;
 
         double F = 0.0;
 
         if (lawType == 0) {
-            // линейный закон
-            // p = R0/r; F = k * p * (1 - p)
+            // линейный
             const double p = safeR0 / r;
             F = k * p * (1.0 - p);
         } else if (lawType == 1) {
-            // квадратичный закон
-            // F = k * p^2 * (1 - p)
+            // квадратичный
             const double p = safeR0 / r;
             F = k * p * p * (1.0 - p);
         } else {
-            // экспоненциальный закон
-            // F = 2k * exp(-alpha*u) * (1 - exp(-alpha*u)), u = (r - R0)/R0
-            const double u = (r - R0) / safeR0;
+            // экспоненциальный
+            const double u = (r - safeR0) / safeR0;   // было: (r - R0) / safeR0
             const double e = std::exp(-alphaNorm * u);
             F = 2.0 * k * e * (1.0 - e);
         }
